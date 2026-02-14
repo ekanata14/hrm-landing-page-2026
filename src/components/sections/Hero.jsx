@@ -5,6 +5,10 @@ import { Play, MapPin } from "lucide-react";
 import Button from "../common/Button";
 import Logo from "../../assets/images/logo.png";
 import { useTranslation } from "react-i18next";
+import StarBackground from "../common/StarBackground";
+import RamadhanDecorations from "../common/RamadhanDecorations";
+import RubElHizb from "../common/RubElHizb";
+import AnnouncementSlider from "../common/AnnouncementSlider";
 
 gsap.registerPlugin(useGSAP);
 
@@ -37,6 +41,20 @@ const Hero = () => {
         },
         "-=1",
       );
+
+      // Animate Milky Way
+      gsap.to(".milky-way-1", {
+        rotation: 360,
+        duration: 200,
+        repeat: -1,
+        ease: "linear",
+      });
+      gsap.to(".milky-way-2", {
+        rotation: -360,
+        duration: 300,
+        repeat: -1,
+        ease: "linear",
+      });
     },
     { scope: containerRef },
   );
@@ -44,11 +62,31 @@ const Hero = () => {
   return (
     <section
       ref={containerRef}
-      className="relative min-h-[90vh] flex items-center pt-20 overflow-hidden bg-slate-50 dark:bg-[#0F172A] transition-colors duration-500"
+      className="relative min-h-[90vh] flex items-center pt-32 overflow-hidden bg-slate-50 dark:bg-[#080c14] transition-colors duration-500"
     >
-      {/* Soft Gradient Background Spots - MacOS Style */}
-      <div className="absolute top-[-10%] right-[-5%] w-[600px] h-[600px] bg-blue-200/40 dark:bg-blue-900/20 rounded-full blur-[100px]"></div>
-      <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-amber-100/40 dark:bg-amber-900/10 rounded-full blur-[100px]"></div>
+      {/* Stars Canvas */}
+      <StarBackground />
+
+      {/* Ramadhan Theme Decorations (Moon, Lanterns) */}
+      <RamadhanDecorations />
+
+      {/* Decorative Center Element - Wireframe Star */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] md:w-[700px] md:h-[700px] z-0 pointer-events-none">
+        <RubElHizb className="text-brand-blue/10 dark:text-white/5 w-full h-full" />
+      </div>
+
+      {/* Milky Way / Nebula Effects */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {/* Large diagonal wash */}
+        <div className="milky-way-1 absolute top-[-50%] left-[-20%] w-[150%] h-[150%] bg-gradient-to-br from-blue-200/20 via-transparent to-purple-200/20 dark:from-blue-900/10 dark:via-purple-900/10 dark:to-transparent rounded-[100%] blur-[80px] opacity-60 mix-blend-screen dark:mix-blend-screen origin-center"></div>
+
+        {/* Concentrated spots */}
+        <div className="absolute top-[-10%] right-[-5%] w-[600px] h-[600px] bg-blue-300/30 dark:bg-indigo-900/20 rounded-full blur-[120px] mix-blend-overlay dark:mix-blend-screen animate-pulse-slow"></div>
+        <div className="bg-amber-100/40 dark:bg-amber-900/10 rounded-full blur-[100px] absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px]"></div>
+
+        {/* Dynamic Nebula Element */}
+        <div className="milky-way-2 absolute bottom-20 right-20 w-[600px] h-[600px] bg-gradient-to-t from-cyan-100/20 to-transparent dark:from-cyan-900/10 rounded-full blur-[100px] opacity-40"></div>
+      </div>
 
       <div className="container mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
         {/* Left Content */}
@@ -115,32 +153,12 @@ const Hero = () => {
 
           <div className="hero-desc h-[1px] w-full bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-700 mt-12"></div>
         </div>
-
-        {/* Right Content - Glass Card */}
+        {/* Right Content - Announcement Slider */}
         <div
           ref={rightContentRef}
           className="flex justify-center lg:justify-end relative"
         >
-          <div className="relative w-full max-w-sm aspect-[4/5] rounded-[2.5rem] bg-gradient-to-br from-white/40 to-white/10 dark:from-white/10 dark:to-transparent backdrop-blur-2xl border border-white/40 dark:border-white/10 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] flex flex-col items-center justify-center text-center p-8 overflow-hidden group">
-            {/* Glossy Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
-
-            <img src={Logo} alt="Logo" className="w-32 h-32" />
-
-            <h2 className="text-3xl font-serif font-bold text-brand-black dark:text-white mb-2 relative z-10">
-              {t("hero.card_title")}
-            </h2>
-            <p className="text-xs font-bold tracking-[0.2em] text-brand-blue dark:text-brand-gold uppercase mb-8 relative z-10">
-              {t("hero.card_subtitle")}
-            </p>
-
-            {/* Pagination Dots */}
-            <div className="flex gap-2 mt-auto relative z-10">
-              <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600"></div>
-              <div className="w-8 h-2 rounded-full bg-brand-blue dark:bg-brand-gold"></div>
-              <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600"></div>
-            </div>
-          </div>
+          <AnnouncementSlider />
         </div>
       </div>
     </section>

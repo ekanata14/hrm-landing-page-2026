@@ -17,7 +17,11 @@ const Activities = () => {
     const fetchData = async () => {
       try {
         const data = await getActivities();
-        setActivities(data);
+        // Sort by activity_date descending (newest first) and take top 8
+        const sortedData = data.sort(
+          (a, b) => new Date(b.activity_date) - new Date(a.activity_date),
+        );
+        setActivities(sortedData.slice(0, 9));
       } catch (error) {
         console.error("Failed to fetch activities:", error);
       } finally {
@@ -53,22 +57,27 @@ const Activities = () => {
               link={`/kegiatan/${activity.slug}`}
             >
               <div className="space-y-2 mb-4">
-                <div className="flex items-center gap-2 text-sm">
-                  <Calendar className="w-4 h-4 text-brand-blue" />
-                  <span>{formatDate(activity.date)}</span>
+                <div className="flex items-center gap-2 text-sm font-medium text-brand-black dark:text-gray-200">
+                  <Calendar className="w-4 h-4 text-brand-blue dark:text-brand-gold" />
+                  <span>{formatDate(activity.activity_date)}</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Clock className="w-4 h-4 text-brand-blue" />
+                <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                  <Clock className="w-4 h-4 text-brand-blue/70 dark:text-brand-gold/70" />
                   <span>{activity.time}</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <MapPin className="w-4 h-4 text-brand-blue" />
+                <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                  <MapPin className="w-4 h-4 text-brand-blue/70 dark:text-brand-gold/70" />
                   <span className="truncate">{activity.location}</span>
                 </div>
               </div>
-              <p className="text-sm line-clamp-3 mb-4">
+
+              <p className="text-sm line-clamp-3 mb-6 text-gray-600 dark:text-gray-300">
                 {activity.description}
               </p>
+
+              <div className="pt-4 border-t border-gray-100 dark:border-gray-700 flex justify-between items-center text-xs text-gray-400">
+                <span>Published: {formatDate(activity.published_at)}</span>
+              </div>
             </Card>
           ))}
         </div>

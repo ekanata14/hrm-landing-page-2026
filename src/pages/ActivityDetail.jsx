@@ -8,12 +8,19 @@ import { Calendar, Clock, MapPin, ArrowLeft } from "lucide-react";
 import NotFound from "./NotFound";
 import { useTranslation } from "react-i18next";
 
+import Lightbox from "../components/common/Lightbox";
+
 const ActivityDetail = () => {
   const { slug } = useParams();
   const [activity, setActivity] = useState(null);
   const [loading, setLoading] = useState(true);
   const [suggestions, setSuggestions] = useState([]);
   const { t } = useTranslation();
+
+  // Lightbox State
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [activeGalleryImages, setActiveGalleryImages] = useState([]);
 
   useEffect(() => {
     const fetchDetail = async () => {
@@ -38,6 +45,26 @@ const ActivityDetail = () => {
     // Scroll to top when slug changes
     window.scrollTo(0, 0);
   }, [slug]);
+
+  // Handle opening lightbox
+  const openLightbox = (images, index) => {
+    setActiveGalleryImages(images);
+    setCurrentImageIndex(index);
+    setLightboxOpen(true);
+  };
+
+  const closeLightbox = () => setLightboxOpen(false);
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % activeGalleryImages.length);
+  };
+
+  const prevImage = () => {
+    setCurrentImageIndex(
+      (prev) =>
+        (prev - 1 + activeGalleryImages.length) % activeGalleryImages.length,
+    );
+  };
 
   if (loading) {
     return (
@@ -84,17 +111,17 @@ const ActivityDetail = () => {
           </Link>
 
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-8 shadow-sm mb-8">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 border-b border-gray-100 dark:border-slate-700 pb-8 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 border-b border-gray-100 dark:border-slate-700 pb-8 mb-8">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-blue-50 dark:bg-slate-700 rounded-lg text-brand-blue dark:text-brand-gold">
                   <Calendar className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-bold">
                     {t("common.date")}
                   </p>
                   <p className="font-semibold text-gray-900 dark:text-white">
-                    {formatDate(activity.date)}
+                    {formatDate(activity.activity_date)}
                   </p>
                 </div>
               </div>
@@ -103,7 +130,7 @@ const ActivityDetail = () => {
                   <Clock className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-bold">
                     {t("common.time")}
                   </p>
                   <p className="font-semibold text-gray-900 dark:text-white">
@@ -111,12 +138,12 @@ const ActivityDetail = () => {
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 md:col-span-2">
                 <div className="p-3 bg-blue-50 dark:bg-slate-700 rounded-lg text-brand-blue dark:text-brand-gold">
                   <MapPin className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-bold">
                     {t("common.location")}
                   </p>
                   <p className="font-semibold text-gray-900 dark:text-white">
@@ -124,12 +151,70 @@ const ActivityDetail = () => {
                   </p>
                 </div>
               </div>
+
+              {/* Published Date Meta */}
+              <div className="md:col-span-4 mt-2">
+                <p className="text-xs text-gray-400 dark:text-gray-500 italic">
+                  Published on {formatDate(activity.published_at)}
+                </p>
+              </div>
             </div>
 
-            <div
-              className="prose prose-lg dark:prose-invert max-w-none text-gray-700 dark:text-gray-300"
-              dangerouslySetInnerHTML={{ __html: activity.content }}
-            />
+            {activity.contentBlocks ? (
+              <div className="space-y-8">
+                {activity.contentBlocks.map((block, index) => {
+                  if (block.type === "text") {
+                    return (
+                      <div
+                        key={index}
+                        className="prose prose-lg dark:prose-invert max-w-none text-gray-700 dark:text-gray-300"
+                        dangerouslySetInnerHTML={{ __html: block.content }}
+                      />
+                    );
+                  }
+                  if (block.type === "gallery") {
+                    return (
+                      <div key={index} className="my-8">
+                        <div
+                          className={`grid gap-4 ${
+                            block.images.length === 1
+                              ? "grid-cols-1"
+                              : "grid-cols-1 md:grid-cols-2"
+                          }`}
+                        >
+                          {block.images.map((img, imgIndex) => (
+                            <div
+                              key={imgIndex}
+                              className="rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow cursor-zoom-in"
+                              onClick={() =>
+                                openLightbox(block.images, imgIndex)
+                              }
+                            >
+                              <img
+                                src={img}
+                                alt={`Gallery ${index}-${imgIndex}`}
+                                className="w-full h-full object-cover aspect-video"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                        {block.caption && (
+                          <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-3 italic">
+                            {block.caption}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  }
+                  return null;
+                })}
+              </div>
+            ) : (
+              <div
+                className="prose prose-lg dark:prose-invert max-w-none text-gray-700 dark:text-gray-300"
+                dangerouslySetInnerHTML={{ __html: activity.content }}
+              />
+            )}
           </div>
         </div>
 
@@ -162,7 +247,7 @@ const ActivityDetail = () => {
                         {item.title}
                       </h4>
                       <p className="text-xs text-gray-500 mt-1">
-                        {formatDate(item.date)}
+                        {formatDate(item.activity_date)}
                       </p>
                     </div>
                   </div>
@@ -172,6 +257,16 @@ const ActivityDetail = () => {
           </div>
         </div>
       </div>
+
+      {lightboxOpen && (
+        <Lightbox
+          images={activeGalleryImages}
+          currentIndex={currentImageIndex}
+          onClose={closeLightbox}
+          onNext={nextImage}
+          onPrev={prevImage}
+        />
+      )}
     </div>
   );
 };

@@ -8,11 +8,17 @@ import { ArrowLeft, Calendar, Image as ImageIcon } from "lucide-react";
 import Button from "../components/common/Button";
 import { useTranslation } from "react-i18next";
 
+import Lightbox from "../components/common/Lightbox";
+
 const GalleryDetail = () => {
   const { slug } = useParams();
   const [album, setAlbum] = useState(null);
   const [loading, setLoading] = useState(true);
   const { t } = useTranslation();
+
+  // Lightbox State
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   useEffect(() => {
     const fetchAlbum = async () => {
@@ -27,6 +33,23 @@ const GalleryDetail = () => {
     };
     fetchAlbum();
   }, [slug]);
+
+  const openLightbox = (index) => {
+    setCurrentImageIndex(index);
+    setLightboxOpen(true);
+  };
+
+  const closeLightbox = () => setLightboxOpen(false);
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % album.images.length);
+  };
+
+  const prevImage = () => {
+    setCurrentImageIndex(
+      (prev) => (prev - 1 + album.images.length) % album.images.length,
+    );
+  };
 
   if (loading)
     return (
@@ -68,10 +91,11 @@ const GalleryDetail = () => {
 
       {/* Masonry-like Grid */}
       <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
-        {album.images.map((img) => (
+        {album.images.map((img, index) => (
           <div
             key={img.id}
-            className="relative group rounded-xl overflow-hidden shadow-lg break-inside-avoid"
+            className="relative group rounded-xl overflow-hidden shadow-lg break-inside-avoid cursor-zoom-in"
+            onClick={() => openLightbox(index)}
           >
             <img
               src={img.src}
@@ -95,6 +119,16 @@ const GalleryDetail = () => {
           {t("pages.check_schedule")}
         </Button>
       </div>
+
+      {lightboxOpen && (
+        <Lightbox
+          images={album.images}
+          currentIndex={currentImageIndex}
+          onClose={closeLightbox}
+          onNext={nextImage}
+          onPrev={prevImage}
+        />
+      )}
     </SectionWrapper>
   );
 };
